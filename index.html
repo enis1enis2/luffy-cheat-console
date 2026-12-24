@@ -31,7 +31,7 @@
   </div>
 </div>
 <script>
-  const API = 'https://your-worker.workers.dev';
+  const API = 'https://luffy-cheat-api.enispolat64.workers.dev';
   let token = null;
   function login() {
     const u = document.getElementById('user').value;
@@ -47,7 +47,16 @@
     const cheats = [...document.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);
     const deviceId = document.getElementById('device').value;
     const code = 'CHEAT-' + Math.random().toString(36).slice(2,8).toUpperCase();
-    document.getElementById('code').textContent = code + '  (store in KV manually for now)';
+    try {
+      const res = await fetch(API + '/issue', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ code, cheats, deviceId, token })
+      });
+      const data = await res.json();
+      document.getElementById('code').textContent = data.ok ? ('Code: ' + code) : (data.message || 'error');
+    } catch(e) {
+      document.getElementById('code').textContent = 'network error';
+    }
   }
 </script>
 </body>
