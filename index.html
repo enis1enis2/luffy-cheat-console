@@ -18,7 +18,15 @@
     <button onclick="login()">Login</button>
     <button onclick="register()">Register</button>
   </div>
-  <div id="panel" style="display:none">
+  <div id="monitor" style="display:none">
+    <h3>Monitor</h3>
+    <button onclick="backToPanel()">Back</button>
+    <button onclick="loadLogs()">Refresh</button>
+    <h4>Generated Codes</h4>
+    <pre id="issues"></pre>
+    <h4>Redeemed Codes</h4>
+    <pre id="redeems"></pre>
+  </div>
     <p>Device ID: <input id="device" placeholder="paste device id" /></p>
     <p>Cheats:</p>
     <label><input type="checkbox" value="godMode" /> God Mode</label><br/>
@@ -28,6 +36,7 @@
     <label><input type="checkbox" value="maxLevel" /> Max Level</label><br/>
     <label><input type="checkbox" value="allGears" /> All Gears</label><br/>
     <button onclick="issue()">Generate Code</button>
+    <button onclick="showMonitor()">Monitor</button>
     <p id="code"></p>
   </div>
 </div>
@@ -49,7 +58,20 @@
     const data = await res.json();
     alert(data.message || (data.ok?'registered':'error'));
   }
-  async function issue() {
+  function backToPanel() {
+    document.getElementById('monitor').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+  }
+    document.getElementById('panel').style.display = 'none';
+    document.getElementById('monitor').style.display = 'block';
+    await loadLogs();
+  }
+  async function loadLogs() {
+    const res = await fetch(API + '/logs?token=' + encodeURIComponent(token));
+    const data = await res.json();
+    document.getElementById('issues').textContent = JSON.stringify(data.issues, null, 2);
+    document.getElementById('redeems').textContent = JSON.stringify(data.redeems, null, 2);
+  }
     const cheats = [...document.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);
     const deviceId = document.getElementById('device').value;
     const code = 'CHEAT-' + Math.random().toString(36).slice(2,8).toUpperCase();
