@@ -16,6 +16,7 @@
     <input id="user" placeholder="username" /><br/>
     <input id="pass" type="password" placeholder="password" /><br/>
     <button onclick="login()">Login</button>
+    <button onclick="register()">Register</button>
   </div>
   <div id="panel" style="display:none">
     <p>Device ID: <input id="device" placeholder="paste device id" /></p>
@@ -33,15 +34,20 @@
 <script>
   const API = 'https://luffy-cheat-api.enispolat64.workers.dev';
   let token = null;
-  function login() {
+  async function login() {
     const u = document.getElementById('user').value;
     const p = document.getElementById('pass').value;
-    // Client-side gate (replace with real auth via Worker)
-    if (u === 'admin' && p === 'admin') {
-      token = 'ok';
-      document.getElementById('auth').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-    } else alert('bad creds');
+    const res = await fetch(API + '/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:u, password:p }) });
+    const data = await res.json();
+    if (data.ok) { token = data.token; document.getElementById('auth').style.display='none'; document.getElementById('panel').style.display='block'; }
+    else alert(data.message);
+  }
+  async function register() {
+    const u = document.getElementById('user').value;
+    const p = document.getElementById('pass').value;
+    const res = await fetch(API + '/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username:u, password:p }) });
+    const data = await res.json();
+    alert(data.message || (data.ok?'registered':'error'));
   }
   async function issue() {
     const cheats = [...document.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);
