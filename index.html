@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Luffy Cheat Console</title>
+<style>
+  body { font-family: monospace; background:#0b0f1a; color:#e5e7eb; padding:24px; }
+  input,button { padding:8px; margin:4px; }
+  .card { background:#111827; padding:16px; border-radius:8px; max-width:480px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Cheat Console</h2>
+  <div id="auth">
+    <input id="user" placeholder="username" /><br/>
+    <input id="pass" type="password" placeholder="password" /><br/>
+    <button onclick="login()">Login</button>
+  </div>
+  <div id="panel" style="display:none">
+    <p>Device ID: <input id="device" placeholder="paste device id" /></p>
+    <p>Cheats:</p>
+    <label><input type="checkbox" value="godMode" /> God Mode</label><br/>
+    <label><input type="checkbox" value="infiniteStamina" /> Infinite Stamina</label><br/>
+    <label><input type="checkbox" value="infiniteHaki" /> Infinite Haki</label><br/>
+    <label><input type="checkbox" value="oneHitKill" /> One-Hit Kill</label><br/>
+    <label><input type="checkbox" value="maxLevel" /> Max Level</label><br/>
+    <label><input type="checkbox" value="allGears" /> All Gears</label><br/>
+    <button onclick="issue()">Generate Code</button>
+    <p id="code"></p>
+  </div>
+</div>
+<script>
+  const API = 'https://your-worker.workers.dev';
+  let token = null;
+  function login() {
+    const u = document.getElementById('user').value;
+    const p = document.getElementById('pass').value;
+    // Client-side gate (replace with real auth via Worker)
+    if (u === 'admin' && p === 'admin') {
+      token = 'ok';
+      document.getElementById('auth').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+    } else alert('bad creds');
+  }
+  async function issue() {
+    const cheats = [...document.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);
+    const deviceId = document.getElementById('device').value;
+    const code = 'CHEAT-' + Math.random().toString(36).slice(2,8).toUpperCase();
+    document.getElementById('code').textContent = code + '  (store in KV manually for now)';
+  }
+</script>
+</body>
+</html>
